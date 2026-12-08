@@ -1,4 +1,6 @@
 #include "ds.h"
+#include <algorithm>
+#include <iterator>
 
 QString getUnique(const QString& str) {
     QString res; res.reserve(str.size());

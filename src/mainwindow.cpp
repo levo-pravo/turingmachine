@@ -20,6 +20,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     QWidget *centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
+
+    ///
     
     stringInput = new StringInput(this);
     State::instance().setAlphabets({"ab", ""});
@@ -30,17 +32,40 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         AlphabetD->exec();
     });
 
+    QHBoxLayout* inputLayout = new QHBoxLayout();
+    inputLayout->addWidget(stringInput);
+    inputButton = new QPushButton("Задать строку", this);
+    inputLayout->addWidget(inputButton);
+    
+    ///
+
+    table = new Table(this);
+    table->setupRulesGrid({"q1", "q2", "q0"}, {"0", "1", "_"});
+
+    ///
+    
+    
     baseLabel = new QLabel(State::instance().alphabets().base, this);
     extraLabel = new QLabel(State::instance().alphabets().extra, this);
 
     QVBoxLayout* vert = new QVBoxLayout(centralWidget);
     vert->addWidget(setAlphsButton);
-    vert->addWidget(stringInput);
+    vert->addLayout(inputLayout);
     vert->addWidget(baseLabel);
     vert->addWidget(extraLabel);
+    vert->addWidget(table);
 
     connect(&State::instance(), &State::alphabetsChanged, [this]() {
         baseLabel->setText(State::instance().alphabets().base);
         extraLabel->setText(State::instance().alphabets().extra);
+    });
+    connect(&State::instance(), &State::alphabetsChangedAdditively, [this]() {
+        baseLabel->setText("лягушка");
+    });
+    connect(&State::instance(), &State::alphabetsChangedSubtractively, [this]() {
+        baseLabel->setText("вулканчик");
+    });
+    connect(inputButton, &QPushButton::clicked, [this]() {
+        State::instance().setInputString(stringInput->text());
     });
 }

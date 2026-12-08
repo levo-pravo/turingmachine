@@ -17,6 +17,7 @@ add_executable(lab3
     src/state.h
     src/ds.cpp
     src/stringinput.cpp
+    src/table.cpp
 )
 
 target_link_libraries(lab3 PRIVATE Qt6::Widgets)

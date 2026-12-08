@@ -1,6 +1,8 @@
 #pragma once
 #include <QObject>
 #include <QString>
+#include <qobject.h>
+#include <qtmetamacros.h>
 #include "ds.h"
 
 class State : public QObject {
@@ -17,18 +19,41 @@ public:
     State& operator=(const State&) = delete;
 
     const alphs& alphabets() const { return A; }
-    void setAlphabets(const alphs& as) {
-        if (A.base != as.base || A.extra != as.extra) {
-            A.base = as.base;
-            A.extra = as.extra;
-            emit alphabetsChanged();
-        }
+    const QString& inputSring() const { return str; }
+    void setAlphabets(alphs as) {
+        if (A.base == as.base && A.extra == as.extra) return;
+
+        QSet<QChar> oldBase(A.base.begin(), A.base.end());
+        QSet<QChar> newBase(as.base.begin(), as.base.end());
+        QSet<QChar> oldExtra(A.extra.begin(), A.extra.end());
+        QSet<QChar> newExtra(as.extra.begin(), as.extra.end());
+        
+        A.base = as.base;
+        A.extra = as.extra;
+        emit alphabetsChanged();
+
+        bool baseExpanded = newBase.contains(oldBase);
+        bool extraExpanded = newExtra.contains(oldExtra);
+
+        if (baseExpanded && extraExpanded) emit alphabetsChangedAdditively();
+        else emit alphabetsChangedSubtractively();
+
+        if (!baseExpanded && oldBase != newBase) emit baseChangedSubtractively();
+    }
+    void setInputString(const QString& nstr) {
+        str = nstr;
+        emit inputStringChanged();
     }
 
 signals:
     void alphabetsChanged();
+    void alphabetsChangedAdditively();
+    void alphabetsChangedSubtractively();
+    void baseChangedSubtractively();
+    void inputStringChanged();
 
 private:
     explicit State(QObject* parent = nullptr) : QObject(parent) {}
     alphs A;
+    QString str;
 };

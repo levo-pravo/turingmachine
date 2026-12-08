@@ -1,25 +1,50 @@
 #include "stringinput.h"
-#include <qdebug.h>
-#include <qlineedit.h>
-#include <qobject.h>
-#include <qregularexpression.h>
-#include <qvalidator.h>
-#include <qwidget.h>
 #include "state.h"
 #include <QDebug>
+#include <QLineEdit>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
+#include <QVBoxLayout>
 
 StringInput::StringInput(QWidget *parent) : QWidget(parent) {
     lineEdit = new QLineEdit(this);
-    connect(&State::instance(), &State::alphabetsChanged, [this]() {
-        lineEdit->setText("");
-        if (State::instance().alphabets().base.isEmpty()) {
+    
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(lineEdit);
+
+    auto *validator = new QRegularExpressionValidator(this);
+    lineEdit->setValidator(validator);
+
+    auto updateValidator = [this, validator]() {
+        const QString &base = State::instance().alphabets().base;
+
+        if (base.isEmpty()) {
             qDebug() << "hi!";
-            lineEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("^$"), this));
+            validator->setRegularExpression(QRegularExpression("^$"));
             return;
         }
-        QString escaped = QRegularExpression::escape(State::instance().alphabets().base);
-        QRegularExpression regex(QString("^[%1]*$").arg(escaped));
-        QRegularExpressionValidator *validator = new QRegularExpressionValidator(regex, this);
-        lineEdit->setValidator(validator);
+
+        QString escaped = base;
+        escaped.replace("\\", "\\\\")
+               .replace("]", "\\]")
+               .replace("-", "\\-")
+               .replace("^", "\\^");
+
+        validator->setRegularExpression(QRegularExpression(QString("^[%1]*$").arg(escaped)));
+    };
+
+    connect(&State::instance(), &State::alphabetsChangedAdditively, this, [updateValidator]() {
+        updateValidator();
     });
+    connect(&State::instance(), &State::baseChangedSubtractively, this, [this, updateValidator]() {
+        lineEdit->setText("");
+        updateValidator();
+    });
+
+    updateValidator();
+}
+
+QString StringInput::text() {
+    return lineEdit->text();
 }

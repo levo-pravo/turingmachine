@@ -8,6 +8,7 @@
 #include <qchar.h>
 #include <qobject.h>
 #include <qpushbutton.h>
+#include "ds.h"
 #include "state.h"
 
 bool uniting(const QString& a, const QString& b) {
@@ -53,8 +54,10 @@ AlphabetDialog::AlphabetDialog(QWidget *parent) : QDialog(parent) {
     down->addStretch();
     button = new QPushButton("Задать алфавиты", this);
     connect(button, &QPushButton::clicked, [this](){
-        alphs before = State::instance().alphabets();
-        if (before.base == getUnique(mainA->text()) && before.extra == getUnique(dopA->text())) {
+        const alphs& before = State::instance().alphabets();
+        mainA->setText(getUnique(mainA->text()));
+        dopA->setText(getUnique(dopA->text()));
+        if (before.base == mainA->text() && before.extra == dopA->text()) {
             if (f) {
                 button->setText("Изменений не произошло");
                 f = 0;
@@ -71,7 +74,7 @@ AlphabetDialog::AlphabetDialog(QWidget *parent) : QDialog(parent) {
                 f = 1;
             }
         } else {
-            State::instance().setAlphabets({getUnique(mainA->text()), getUnique(dopA->text())});
+            State::instance().setAlphabets({mainA->text(), dopA->text()});
             button->setText("Задать алфавиты");
             close();
         }

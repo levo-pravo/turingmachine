@@ -5,6 +5,7 @@
 #include <qpushbutton.h>
 #include "alphabetdialog.h"
 #include "stringinput.h"
+#include "table.h"
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -15,7 +16,8 @@ public:
 
 private:
     AlphabetDialog *AlphabetD;
-    QPushButton *setAlphsButton;
+    QPushButton *setAlphsButton, *inputButton;
     StringInput *stringInput;
     QLabel *baseLabel, *extraLabel;
+    Table *table;
 };

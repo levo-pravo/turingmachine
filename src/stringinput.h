@@ -9,6 +9,7 @@ class StringInput : public QWidget {
 
 public:
     explicit StringInput(QWidget *parent = nullptr);
+    QString text();
 
 private:
     QLineEdit *lineEdit;
