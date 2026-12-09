@@ -40,30 +40,48 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     ///
 
     table = new Table(this);
-    table->setupRulesGrid({"q1", "q2", "q0"}, {"0", "1", "_"});
+    table->setupRulesGrid({"0", "1", "_"});
+
+    QPushButton *addState = new QPushButton("Добавить состояние", this);
+    QPushButton *remState = new QPushButton("Удалить состояние", this);
+    connect(addState, &QPushButton::clicked, [this]() {
+        table->addRow();
+    });
+    connect(remState, &QPushButton::clicked, [this]() {
+        table->remRow();
+    });
+    QHBoxLayout *tableButtons = new QHBoxLayout();
+    tableButtons->addStretch();
+    tableButtons->addWidget(addState);
+    tableButtons->addStretch();
+    tableButtons->addWidget(remState);
+    tableButtons->addStretch();
 
     ///
     
-    
     baseLabel = new QLabel(State::instance().alphabets().base, this);
     extraLabel = new QLabel(State::instance().alphabets().extra, this);
+    QHBoxLayout *labels = new QHBoxLayout();
+    labels->addStretch();
+    labels->addWidget(new QLabel("Алфавит строки:", this));
+    labels->addWidget(baseLabel);
+    labels->addStretch();
+    labels->addWidget(new QLabel("Дополнительный алфавит:", this));
+    labels->addWidget(extraLabel);
+    labels->addStretch();
+
+    ///
 
     QVBoxLayout* vert = new QVBoxLayout(centralWidget);
     vert->addWidget(setAlphsButton);
     vert->addLayout(inputLayout);
-    vert->addWidget(baseLabel);
-    vert->addWidget(extraLabel);
+    vert->addLayout(labels);
     vert->addWidget(table);
+    vert->addLayout(tableButtons);
 
     connect(&State::instance(), &State::alphabetsChanged, [this]() {
         baseLabel->setText(State::instance().alphabets().base);
         extraLabel->setText(State::instance().alphabets().extra);
-    });
-    connect(&State::instance(), &State::alphabetsChangedAdditively, [this]() {
-        baseLabel->setText("лягушка");
-    });
-    connect(&State::instance(), &State::alphabetsChangedSubtractively, [this]() {
-        baseLabel->setText("вулканчик");
     });
     connect(inputButton, &QPushButton::clicked, [this]() {
         State::instance().setInputString(stringInput->text());
