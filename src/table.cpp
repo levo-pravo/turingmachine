@@ -2,6 +2,7 @@
 #include <QHeaderView>
 #include <qcontainerfwd.h>
 #include "command.h"
+#include "ds.h"
 
 Table::Table(QWidget *parent)
     : QTableWidget(parent) {
@@ -37,7 +38,7 @@ QString Table::getCommand(const QString &state, const QString &symbol) const {
     int col = -1;
 
     for (int i = 0; i < rowCount(); ++i) {
-        if (verticalHeaderItem(i) && verticalHeaderItem(i)->text() == state) {
+        if (item(i, 0) && item(i, 0)->text() == state) {
             row = i;
             break;
         }
@@ -101,5 +102,25 @@ void Table::onCellChanged(int row, int column) {
         it->setBackground(Qt::white);
     } else {
         it->setBackground(QColor(255, 200, 200));
+    }
+}
+
+QString Table::getSelectedState() {
+    return item(currentRow(), 0)->text();
+}
+
+void Table::addSymbols(const QSet<QChar> &base, const QSet<QChar> &extra) {
+    int column;
+    for (int i = 0; i < columnCount(); ++i) {
+        if (horizontalHeaderItem(i)->text() == LAMBDA) {column = i; break;}
+    }
+    for (QChar x : base) {
+        insertColumn(column);
+        setHorizontalHeaderItem(column++, new QTableWidgetItem(x));
+    }
+    ++column;
+    for (QChar x : extra) {
+        insertColumn(column);
+        setHorizontalHeaderItem(column++, new QTableWidgetItem(x));
     }
 }

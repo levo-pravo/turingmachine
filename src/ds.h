@@ -9,4 +9,6 @@ struct alphs {
     QString base, extra;
 };
 
+const char LAMBDA = '_';
+
 QString getUnique(const QString& str);

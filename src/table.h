@@ -1,6 +1,8 @@
 #pragma once
 #include <QTableWidget>
 #include <QStringList>
+#include <qchar.h>
+#include <qlist.h>
 
 class Table : public QTableWidget {
     Q_OBJECT
@@ -16,6 +18,9 @@ public:
 
     void addRow();
     void remRow();
+    void addSymbols(const QSet<QChar> &base, const QSet<QChar> &extra);
+
+    QString getSelectedState();
 
 private slots:
     void onCellChanged(int row, int column);

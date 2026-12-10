@@ -1,6 +1,9 @@
 #pragma once
 #include <QObject>
 #include <QString>
+#include <algorithm>
+#include <qchar.h>
+#include <qlist.h>
 #include <qobject.h>
 #include <qtmetamacros.h>
 #include "ds.h"
@@ -19,6 +22,8 @@ public:
     State& operator=(const State&) = delete;
 
     const alphs& alphabets() const { return A; }
+    const QSet<QChar>& newBase() const { return addedBase; }
+    const QSet<QChar>& newExtra() const { return addedExtra; }
     const QString& inputSring() const { return str; }
     void setAlphabets(alphs as) {
         if (A.base == as.base && A.extra == as.extra) return;
@@ -30,6 +35,8 @@ public:
         
         A.base = as.base;
         A.extra = as.extra;
+        addedBase = newBase - oldBase;
+        addedExtra = newExtra - oldExtra;
         emit alphabetsChanged();
 
         bool baseExpanded = newBase.contains(oldBase);
@@ -56,4 +63,6 @@ private:
     explicit State(QObject* parent = nullptr) : QObject(parent) {}
     alphs A;
     QString str;
+    QSet<QChar> addedBase;
+    QSet<QChar> addedExtra;
 };

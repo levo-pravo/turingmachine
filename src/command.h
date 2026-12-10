@@ -1,5 +1,6 @@
 #pragma once
 #include "ds.h"
+#include "state.h"
 #include <qbytearrayview.h>
 #include <qchar.h>
 #include <qobject.h>
@@ -14,6 +15,7 @@ public:
         if (spaces > 2) {ok = false; return;}
         if (att.back() == ' ') {ok = false; return;}
         c = att[0];
+        if (!State::instance().alphabets().base.contains(c)) {ok = false; return;}
         if (c == ' ') {ok = false; return;}
         if (c == 'L' || c == 'R') {
             direction = (c == 'L' ? 1 : -1);
