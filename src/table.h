@@ -19,6 +19,7 @@ public:
     void addRow();
     void remRow();
     void addSymbols(const QSet<QChar> &base, const QSet<QChar> &extra);
+    void erase();
 
     QString getSelectedState();
 

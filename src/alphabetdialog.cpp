@@ -73,6 +73,14 @@ AlphabetDialog::AlphabetDialog(QWidget *parent) : QDialog(parent) {
                 button->setText("Алфавиты имеют общие буквы");
                 f = 1;
             }
+        } else if (mainA->text().contains(LAMBDA) || mainA->text().contains(' ') || dopA->text().contains(LAMBDA) || dopA->text().contains(' ')) {
+            if (f) {
+                button->setText("Недопустимые символы");
+                f = 0;
+            } else {
+                button->setText("Символы не разрешимы");
+                f = 1;
+            }
         } else {
             State::instance().setAlphabets({mainA->text(), dopA->text()});
             button->setText("Задать алфавиты");

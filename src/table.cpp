@@ -1,8 +1,11 @@
 #include "table.h"
 #include <QHeaderView>
 #include <qcontainerfwd.h>
+#include <qdebug.h>
 #include "command.h"
 #include "ds.h"
+#include <QDebug>
+#include <qlogging.h>
 
 Table::Table(QWidget *parent)
     : QTableWidget(parent) {
@@ -102,6 +105,7 @@ void Table::onCellChanged(int row, int column) {
         it->setBackground(Qt::white);
     } else {
         it->setBackground(QColor(255, 200, 200));
+        qDebug() << "fuck yourself";
     }
 }
 
@@ -112,15 +116,27 @@ QString Table::getSelectedState() {
 void Table::addSymbols(const QSet<QChar> &base, const QSet<QChar> &extra) {
     int column;
     for (int i = 0; i < columnCount(); ++i) {
-        if (horizontalHeaderItem(i)->text() == LAMBDA) {column = i; break;}
+        if (horizontalHeaderItem(i) && horizontalHeaderItem(i)->text() == LAMBDA) {column = i; break;}
     }
-    for (QChar x : base) {
+
+    QList<QChar> sortedBase(base.begin(), base.end());
+    std::sort(sortedBase.begin(), sortedBase.end());
+
+    QList<QChar> sortedExtra(extra.begin(), extra.end());
+    std::sort(sortedExtra.begin(), sortedExtra.end());
+
+    for (QChar x : sortedBase) {
         insertColumn(column);
         setHorizontalHeaderItem(column++, new QTableWidgetItem(x));
     }
-    ++column;
-    for (QChar x : extra) {
+    column++;
+    for (QChar x : sortedExtra) {
         insertColumn(column);
         setHorizontalHeaderItem(column++, new QTableWidgetItem(x));
     }
+}
+
+void Table::erase() {
+    clear();
+    setupRulesGrid({{LAMBDA}});
 }

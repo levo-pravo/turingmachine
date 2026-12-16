@@ -1,10 +1,11 @@
 #pragma once
 #include <QObject>
 #include <QString>
-#include <algorithm>
 #include <qchar.h>
+#include <qcontainerfwd.h>
 #include <qlist.h>
 #include <qobject.h>
+#include <qset.h>
 #include <qtmetamacros.h>
 #include "ds.h"
 
@@ -65,4 +66,5 @@ private:
     QString str;
     QSet<QChar> addedBase;
     QSet<QChar> addedExtra;
+    QSet<QString> states;
 };

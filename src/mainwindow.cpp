@@ -44,7 +44,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     ///
 
     table = new Table(this);
-    table->setupRulesGrid({"0", "1", "_"});
+    table->setupRulesGrid({"a", "b", {LAMBDA}});
 
     QPushButton *addState = new QPushButton("Добавить состояние", this);
     QPushButton *remState = new QPushButton("Удалить состояние", this);
@@ -105,14 +105,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(stepBtn, &QPushButton::clicked, [this]() {
         step();
     });
-    connect(goBtn, &QPushButton::clicked, [this, timer]() {
+    connect(goBtn, &QPushButton::clicked, [this, timer, stepBtn]() {
         timer->start(300);
+        stepBtn->setEnabled(false);
     });
     connect(pauseBtn, &QPushButton::clicked, timer, &QTimer::stop);
-    connect(stopBtn, &QPushButton::clicked, [this, timer]() {
+    connect(pauseBtn, &QPushButton::clicked, [this, stepBtn]() {
+        stepBtn->setEnabled(true);
+    });
+    connect(stopBtn, &QPushButton::clicked, [this, timer, stepBtn]() {
         timer->stop();
         state = startState;
         tape->setInitialTape(stringInput->text());
+        stepBtn->setEnabled(true);
     });
 
     ///
@@ -136,6 +141,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
     connect(&State::instance(), &State::alphabetsChangedAdditively, [this]() {
         table->addSymbols(State::instance().newBase(), State::instance().newExtra());
+    });
+    connect(&State::instance(), &State::alphabetsChangedSubtractively, [this]() {
+        table->erase();
     });
 }
 
