@@ -6,6 +6,7 @@
 #include "ds.h"
 #include <QDebug>
 #include <qlogging.h>
+#include <qtablewidget.h>
 
 Table::Table(QWidget *parent)
     : QTableWidget(parent) {
@@ -26,7 +27,7 @@ void Table::setupRulesGrid(const QStringList &alphabet) {
     clear();
     setColumnCount(alphabet.size()+1);
 
-    QStringList heads; heads << ":)" << alphabet;
+    QStringList heads; heads << smile << alphabet;
 
     setHorizontalHeaderLabels(heads);
 
@@ -36,7 +37,7 @@ void Table::setupRulesGrid(const QStringList &alphabet) {
     setItem(0, 0, new QTableWidgetItem("q0"));
 }
 
-QString Table::getCommand(const QString &state, const QString &symbol) const {
+QString Table::getCommand(const QString &state, const QString &symbol) {
     int row = -1;
     int col = -1;
 
@@ -54,17 +55,42 @@ QString Table::getCommand(const QString &state, const QString &symbol) const {
         }
     }
 
-    if (row != -1 && col != -1 && item(row, col) != nullptr) {
+    if (row != -1 && col != -1) {
+        if (auto *it = item(row, col); !it) {
+            it = new QTableWidgetItem();
+            setItem(row, col, it);
+        }
+        clearSelection();
+        setCurrentCell(row, col);
         return item(row, col)->text().trimmed();
     }
 
     return QString();
 }
 
+int Table::hasStop() {
+    bool hasIt = 0;
+    bool everythingOk = 1;
+    for (int i = 0; i < rowCount(); ++i) {
+        for (int j = 0; j < columnCount(); ++j) {
+            if (!item(i, j)) continue;
+            Command cmd(item(i, j)->text());
+            onCellChanged(i, j);
+            if (cmd.stop) hasIt = 1;
+            if (!cmd.ok) everythingOk = 0;
+        }
+    }
+    if (everythingOk && !hasIt) return 1;
+    if (!everythingOk && hasIt) return 2;
+    if (!everythingOk && !hasIt) return 3;
+    return 0;
+}
+
 void Table::highlightCell(int row, int col) {
     clearSelection();
     if (row >= 0 && row < rowCount() && col >= 0 && col < columnCount()) {
         setCurrentCell(row, col);
+        onCellChanged(row, col);
     }
 }
 
@@ -105,12 +131,12 @@ void Table::onCellChanged(int row, int column) {
         it->setBackground(Qt::white);
     } else {
         it->setBackground(QColor(255, 200, 200));
-        qDebug() << "fuck yourself";
+        //qDebug() << "fuck yourself";
     }
 }
 
 QString Table::getSelectedState() {
-    return item(currentRow(), 0)->text();
+    return (item(currentRow(), 0) ? item(currentRow(), 0)->text() : "");
 }
 
 void Table::addSymbols(const QSet<QChar> &base, const QSet<QChar> &extra) {

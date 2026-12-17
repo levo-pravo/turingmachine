@@ -9,6 +9,7 @@ struct alphs {
     QString base, extra;
 };
 
-const char LAMBDA = '_';
+const char16_t LAMBDA('_'); // 0x03BB, 0x039B
+const QString smile = ":)";
 
 QString getUnique(const QString& str);

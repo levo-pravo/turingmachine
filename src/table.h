@@ -12,7 +12,7 @@ public:
 
     void setupRulesGrid(const QStringList &alphabet);
 
-    QString getCommand(const QString &state, const QString &symbol) const;
+    QString getCommand(const QString &state, const QString &symbol);
 
     void highlightCell(int row, int col);
 
@@ -22,6 +22,8 @@ public:
     void erase();
 
     QString getSelectedState();
+
+    int hasStop();
 
 private slots:
     void onCellChanged(int row, int column);

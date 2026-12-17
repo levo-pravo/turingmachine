@@ -20,11 +20,15 @@ private:
     AlphabetDialog *AlphabetD;
     QPushButton *setAlphsButton, *inputButton;
     StringInput *stringInput;
-    QLabel *baseLabel, *extraLabel;
+    QString str;
+    QLabel *baseLabel, *extraLabel, *errorLabel;
     Table *table;
     Tape* tape;
 
     bool step();
     QString state;
     QString startState;
+
+    int time = 200;
+    int cnt = 0;
 };

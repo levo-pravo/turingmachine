@@ -17,7 +17,7 @@ public:
         c = att[0];
         if (c == ' ') {ok = false; return;}
         if (c == 'L' || c == 'R') {
-            direction = (c == 'L' ? 1 : -1);
+            direction = (c == 'L' ? -1 : 1);
             c = QChar();
             if (att.size() > 1 && att[1] != ' ') {ok = false; return;}
             state = "";
@@ -29,12 +29,17 @@ public:
             direction = 0;
             state = att;
             if (state.contains(' ')) {ok = false; return;}
+        } else if (c == '!') {
+            if (att.size() > 1) {ok = false; return;}
+            stop = true;
+            c = QChar();
+            return;
         } else {
-            if (!State::instance().alphabets().base.contains(c)) {ok = false; return;}
+            if (!State::instance().alphabets().base.contains(c) && !State::instance().alphabets().extra.contains(c) && !(c == LAMBDA)) {ok = false; return;}
             if (att.size() <3) {ok = false; return;}
             if (att[1] != ' ') {ok = false; return;}
             QChar y = att[2];
-            if (y != 'q' && y != 'L' && y != 'R') {ok = false; return;}
+            if (y != 'q' && y != 'L' && y != 'R' && y != '!') {ok = false; return;}
             if (y == 'q') {
                 direction = 0;
                 state = "";
@@ -43,7 +48,12 @@ public:
                 if (state.contains(' ')) {ok = false; return;}
                 return;
             }
-            direction = (y == 'L' ? 1 : -1);
+            if (y == '!') {
+                if (att.size() > 3) {ok = false; return;}
+                stop = true;
+                return;
+            }
+            direction = (y == 'L' ? -1 : 1);
             if (att.size() > 3 && att[3] != ' ') {ok = false; return;}
             state = "";
             for (int i = 4; i < (int)att.size(); ++i) state.append(att[i]);
@@ -56,4 +66,5 @@ public:
     QChar c;
     short direction;
     QString state;
+    bool stop = false;
 };
